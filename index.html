@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M.A.M.A. · Manejo Activo de Mejoras y Administración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--surf:#fff;--ink:#10272b;--mut:#51666a;--line:#cfdad7;--acc:#1f7a6d;--acc-t:#fff;--gold:#e9a820;--bad:#b4381c;--warn:#9a6a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1c1f;--surf:#142a2e;--ink:#e6f0ee;--mut:#9bb3b0;--line:#27433f;--acc:#4fc3af;--acc-t:#08201c;--gold:#f0bd4a;--bad:#ff8a6b;--warn:#f0bd4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1c1f;--surf:#142a2e;--ink:#e6f0ee;--mut:#9bb3b0;--line:#27433f;--acc:#4fc3af;--acc-t:#08201c;--gold:#f0bd4a;--bad:#ff8a6b;--warn:#f0bd4a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);font-size:16px}
+html.big{font-size:20px}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:0 1rem 3rem}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:1.25rem 0}
+.logo{font-weight:800;font-size:2rem;letter-spacing:.04em;margin:0}
+.logo small{display:block;font-weight:400;font-size:.8rem;letter-spacing:0;color:var(--mut)}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--acc);color:var(--acc-t);border:0;border-radius:.5rem;padding:.6rem 1.1rem;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{display:flex;gap:.25rem;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:1.5rem}
+nav button{background:none;border:0;padding:.7rem 1rem;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+section[hidden]{display:none}
+h2{font-size:1.6rem;margin:0 0 .5rem}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 1.25rem}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:.75rem;padding:1.25rem;margin-bottom:1.25rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+label{display:block;font-weight:600;font-size:.9rem}
+input,select{width:100%;margin-top:.3rem;padding:.55rem .65rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin-top:1rem}
+.stat{display:flex;flex-direction:column}
+.stat b{font-size:1.8rem;line-height:1.1}
+.stat span{color:var(--mut);font-size:.9rem}
+.cat{margin:0 0 1rem}
+.cat-h{display:flex;justify-content:space-between;gap:1rem;font-weight:600}
+.cat-h span:last-child{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:400}
+.bar{height:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:1rem;overflow:hidden;margin-top:.3rem}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar i.warn{background:var(--gold)}
+.bar i.bad{background:var(--bad)}
+.msg{font-size:.85rem;margin-top:.2rem}
+.msg.warn{color:var(--warn)}.msg.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:.1rem .5rem;border-radius:1rem;font-size:.8rem;border:1px solid var(--line)}
+.empty{color:var(--mut);padding:1rem 0}
+.bud-in{display:grid;grid-template-columns:1fr 8rem;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.bud-in input{margin:0;text-align:right}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .5s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 class="logo">M.A.M.A.<small>Manejo Activo de Mejoras y Administración</small></h1>
+  <div style="display:flex;gap:.5rem">
+    <button class="btn alt" id="bigBtn" aria-pressed="false">Letra grande</button>
+    <button class="btn alt" id="resetBtn">Borrar datos</button>
+  </div>
+</header>
+<nav role="tablist" aria-label="Secciones">
+  <button role="tab" data-t="inicio" aria-selected="true">Inicio</button>
+  <button role="tab" data-t="perfil" aria-selected="false">Mi perfil</button>
+  <button role="tab" data-t="presupuesto" aria-selected="false">Presupuesto</button>
+  <button role="tab" data-t="movs" aria-selected="false">Movimientos</button>
+  <button role="tab" data-t="resumen" aria-selected="false">Resumen del mes</button>
+</nav>
+
+<section id="inicio">
+  <h2>Sabe a dónde se va tu dinero</h2>
+  <p class="lead">Contesta unas preguntas sobre ti y M.A.M.A. arma un presupuesto mensual y una meta de ahorro que se ajustan a tu situación: joven, estudiante, adulto o adulto mayor. Después registra tus gastos y ve cuánto llevas frente a lo planeado.</p>
+  <div class="panel">
+    <b>Prueba rápida con un usuario de ejemplo</b>
+    <p class="lead" style="margin:.3rem 0 0">Los montos son ilustrativos y sirven para ver cómo cambia el presupuesto según el perfil.</p>
+    <div class="row">
+      <label style="flex:1;min-width:200px">Usuario de prueba
+        <select id="preset"><option value="">Elige uno…</option><option value="apolonia">Apolonia · adulto mayor</option><option value="ramiro">Ramiro · ingreso variable</option><option value="ada">Ada · sin ingreso propio</option><option value="cesar">César · joven y estudiante</option><option value="nadyeli">Nadyeli · madre soltera</option></select>
+      </label>
+      <button class="btn" id="loadPreset">Cargar y generar presupuesto</button>
+    </div>
+  </div>
+  <button class="btn" data-go="perfil">Empezar con mi perfil</button>
+</section>
+
+<section id="perfil" hidden>
+  <h2>Cuestionario de perfil</h2>
+  <p class="lead">Con estas respuestas se elige el esquema de presupuesto. Puedes cambiar cualquier monto después.</p>
+  <div class="panel">
+    <div class="grid">
+      <label>Nombre<input id="f-nombre" autocomplete="off"></label>
+      <label>Perfil<select id="f-perfil"><option value="joven">Joven con empleo</option><option value="estudiante">Estudiante</option><option value="adulto">Adulto</option><option value="mayor">Adulto mayor</option></select></label>
+      <label>Tipo de ingreso<select id="f-tipo"><option value="fijo">Fijo (sueldo, pensión, apoyos)</option><option value="variable">Variable (por obra o proyecto)</option><option value="sin">Sin ingreso propio (gasto asignado)</option></select></label>
+      <label>Ingreso mensual (promedio) en MXN<input id="f-ingreso" type="number" min="0" step="100" inputmode="numeric"></label>
+      <label>Personas que dependen de ti<input id="f-dep" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
+      <label>Vivienda<select id="f-viv"><option value="renta">Pago renta</option><option value="propia">Casa propia</option><option value="familiar">Vivo con familiares</option></select></label>
+      <label>Meta de ahorro<input id="f-meta" placeholder="Ej. Fondo de emergencias"></label>
+      <label>Monto de la meta en MXN<input id="f-metamonto" type="number" min="0" step="100" inputmode="numeric"></label>
+    </div>
+    <div class="row"><button class="btn" id="gen">Generar presupuesto</button></div>
+  </div>
+</section>
+
+<section id="presupuesto" hidden>
+  <h2>Tu presupuesto mensual</h2>
+  <div id="bud-empty" class="empty">Aún no hay presupuesto. Llena tu perfil o carga un usuario de prueba.</div>
+  <div id="bud-main" hidden>
+    <p class="lead" id="bud-note"></p>
+    <div class="panel"><div id="bud-list"></div>
+      <div class="row"><div class="stat"><b id="bud-total">$0</b><span>Total asignado</span></div><div class="stat"><b id="bud-diff">$0</b><span>Diferencia contra el ingreso</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="movs" hidden>
+  <h2>Movimientos</h2>
+  <div class="panel">
+    <div class="grid">
+      <label>Tipo<select id="m-tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
+      <label>Categoría<select id="m-cat"></select></label>
+      <label>Monto en MXN<input id="m-monto" type="number" min="0" step="1" inputmode="decimal"></label>
+      <label>Nota<input id="m-nota" placeholder="Ej. Despensa semanal"></label>
+    </div>
+    <div class="row"><button class="btn" id="m-add">Registrar movimiento</button><span id="m-err" class="msg bad" role="alert"></span></div>
+  </div>
+  <div class="panel" style="overflow-x:auto"><div id="m-list"></div></div>
+</section>
+
+<section id="resumen" hidden>
+  <h2>Resumen del mes</h2>
+  <div class="panel"><div class="grid" id="r-stats"></div></div>
+  <div class="panel"><div id="r-meta"></div></div>
+  <div class="panel"><h3 style="margin-top:0">Gastado contra lo planeado</h3><div id="r-cats"></div></div>
+</section>
+</div>
+
+<script>
+var CATS=['Vivienda','Servicios','Despensa','Transporte','Salud','Educación','Ocio','Ahorro'];
+var W={joven:{Vivienda:25,Servicios:8,Despensa:18,Transporte:12,Salud:3,'Educación':6,Ocio:12},
+estudiante:{Vivienda:20,Servicios:7,Despensa:20,Transporte:15,Salud:3,'Educación':20,Ocio:10},
+adulto:{Vivienda:25,Servicios:10,Despensa:25,Transporte:10,Salud:5,'Educación':12,Ocio:6},
+mayor:{Vivienda:15,Servicios:12,Despensa:28,Transporte:5,Salud:25,'Educación':0,Ocio:5}};
+var SAV={joven:20,estudiante:15,adulto:15,mayor:10};
+var PRE={apolonia:{nombre:'Apolonia',perfil:'mayor',tipo:'fijo',ingreso:4500,dep:0,viv:'propia',meta:'Fondo de salud',metamonto:3000},
+ramiro:{nombre:'Ramiro',perfil:'adulto',tipo:'variable',ingreso:28000,dep:3,viv:'propia',meta:'Fondo para herramientas',metamonto:20000},
+ada:{nombre:'Ada',perfil:'adulto',tipo:'sin',ingreso:6000,dep:3,viv:'propia',meta:'Ropa de temporada',metamonto:2000},
+cesar:{nombre:'César',perfil:'joven',tipo:'fijo',ingreso:6500,dep:1,viv:'familiar',meta:'Cursos propedéuticos',metamonto:5000},
+nadyeli:{nombre:'Nadyeli',perfil:'adulto',tipo:'fijo',ingreso:22000,dep:2,viv:'renta',meta:'Fondo de emergencias',metamonto:15000}};
+var S={p:null,b:null,m:[]};
+var $=function(i){return document.getElementById(i)};
+var mx=function(n){return '$'+Math.round(n).toLocaleString('es-MX')};
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function save(){try{localStorage.setItem('mama',JSON.stringify(S))}catch(e){}}
+function load(){try{var r=localStorage.getItem('mama');if(r)S=JSON.parse(r)}catch(e){}}
+
+function generar(p){
+  var ah=SAV[p.perfil]+(p.tipo==='variable'?5:0)-(p.tipo==='sin'?10:0);ah=Math.max(ah,5);
+  var w=Object.assign({},W[p.perfil]);
+  if(p.viv!=='renta')w.Vivienda=0;
+  w.Despensa+=3*p.dep;
+  var sum=0;for(var k in w)sum+=w[k];
+  var b={};
+  for(var k2 in w)b[k2]=Math.round(p.ingreso*(w[k2]/sum)*(100-ah)/100);
+  b.Ahorro=Math.round(p.ingreso*ah/100);
+  S.p=p;S.b=b;S.m=[];S.ah=ah;save();render();go('presupuesto');
+}
+function readForm(){return{nombre:$('f-nombre').value.trim()||'Usuario',perfil:$('f-perfil').value,tipo:$('f-tipo').value,
+ingreso:+$('f-ingreso').value||0,dep:+$('f-dep').value||0,viv:$('f-viv').value,meta:$('f-meta').value.trim()||'Mi meta de ahorro',metamonto:+$('f-metamonto').value||0}}
+function fillForm(p){$('f-nombre').value=p.nombre;$('f-perfil').value=p.perfil;$('f-tipo').value=p.tipo;$('f-ingreso').value=p.ingreso;$('f-dep').value=p.dep;$('f-viv').value=p.viv;$('f-meta').value=p.meta;$('f-metamonto').value=p.metamonto}
+
+function spent(c){return S.m.filter(function(x){return x.tipo==='gasto'&&x.cat===c}).reduce(function(a,x){return a+x.monto},0)}
+function render(){
+  var has=!!S.b;
+  $('bud-empty').hidden=has;$('bud-main').hidden=!has;
+  var sel=$('m-cat');if(!sel.options.length)CATS.forEach(function(c){sel.add(new Option(c,c))});
+  if(!has){renderMovs();renderRes();return}
+  var p=S.p,notes={joven:'Esquema ajustado para joven con empleo: más peso en transporte y ocio.',estudiante:'Esquema para estudiante: prioridad a educación y transporte.',adulto:'Esquema para adulto: despensa y servicios del hogar al frente.',mayor:'Esquema para adulto mayor: salud y despensa tienen la mayor parte.'};
+  var extra=p.tipo==='variable'?' Tu ingreso varía, así que el ahorro sube 5 puntos para cubrir meses flojos.':(p.tipo==='sin'?' Como no tienes ingreso propio, el monto es el gasto asignado por tu hogar.':'');
+  $('bud-note').textContent=p.nombre+': '+notes[p.perfil]+extra+' Puedes editar cada monto.';
+  $('bud-list').innerHTML=CATS.map(function(c){return '<div class="bud-in"><label for="b-'+c+'" style="margin:0">'+c+'</label><input id="b-'+c+'" type="number" min="0" step="50" value="'+(S.b[c]||0)+'" data-c="'+c+'"></div>'}).join('');
+  $('bud-list').querySelectorAll('input').forEach(function(i){i.oninput=function(){S.b[i.dataset.c]=+i.value||0;save();totals();renderRes()}});
+  totals();renderMovs();renderRes();
+}
+function totals(){var t=0;CATS.forEach(function(c){t+=S.b[c]||0});$('bud-total').textContent=mx(t);var d=S.p.ingreso-t;$('bud-diff').textContent=(d>=0?'':'−')+mx(Math.abs(d))+(d<0?' de más':'')}
+function renderMovs(){
+  var L=$('m-list');
+  if(!S.m.length){L.innerHTML='<div class="empty">Sin movimientos todavía. Registra tu primer gasto o ingreso arriba.</div>';return}
+  L.innerHTML='<table><thead><tr><th>Tipo</th><th>Categoría</th><th>Nota</th><th class="n">Monto</th><th></th></tr></thead><tbody>'+S.m.map(function(x,i){return '<tr><td><span class="badge">'+x.tipo+'</span></td><td>'+esc(x.cat)+'</td><td>'+esc(x.nota)+'</td><td class="n">'+mx(x.monto)+'</td><td><button class="btn alt" data-del="'+i+'" aria-label="Quitar movimiento">Quitar</button></td></tr>'}).reverse().join('')+'</tbody></table>';
+  L.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){S.m.splice(+b.dataset.del,1);save();render()}});
+}
+function renderRes(){
+  if(!S.b){$('r-stats').innerHTML='<div class="empty">Genera tu presupuesto para ver el resumen.</div>';$('r-meta').innerHTML='';$('r-cats').innerHTML='';return}
+  var ing=S.m.filter(function(x){return x.tipo==='ingreso'}).reduce(function(a,x){return a+x.monto},0);
+  var gas=S.m.filter(function(x){return x.tipo==='gasto'}).reduce(function(a,x){return a+x.monto},0);
+  var st=[['Ingresos',mx(ing)],['Gastos',mx(gas)],['Saldo',(ing-gas<0?'−':'')+mx(Math.abs(ing-gas))]];
+  $('r-stats').innerHTML=st.map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join('');
+  var sv=spent('Ahorro'),mm=S.p.metamonto,pc=mm?Math.min(100,sv/mm*100):0;
+  $('r-meta').innerHTML='<div class="cat-h"><span>Meta: '+esc(S.p.meta)+'</span><span>'+mx(sv)+' de '+mx(mm)+'</span></div><div class="bar"><i style="width:'+pc+'%;background:var(--gold)"></i></div><div class="msg">Registra gastos en la categoría Ahorro para avanzar hacia tu meta.</div>';
+  $('r-cats').innerHTML=CATS.filter(function(c){return c!=='Ahorro'}).map(function(c){
+    var pl=S.b[c]||0,sp=spent(c),r=pl?sp/pl:(sp?2:0),cl=r>1?'bad':(r>=.8?'warn':''),m='';
+    if(r>1)m='<div class="msg bad">Te pasaste por '+mx(sp-pl)+'.</div>';else if(r>=.8)m='<div class="msg warn">Estás cerca del límite de esta categoría.</div>';
+    return '<div class="cat"><div class="cat-h"><span>'+c+'</span><span>'+mx(sp)+' de '+mx(pl)+'</span></div><div class="bar"><i class="'+cl+'" style="width:'+Math.min(100,r*100)+'%"></i></div>'+m+'</div>'}).join('');
+}
+function go(t){
+  document.querySelectorAll('section').forEach(function(s){s.hidden=s.id!==t});
+  document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t)});
+  if(t==='resumen')renderRes();
+}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+$('gen').onclick=function(){var p=readForm();if(!p.ingreso){alert('Escribe tu ingreso mensual para calcular el presupuesto.');return}generar(p)};
+$('loadPreset').onclick=function(){var k=$('preset').value;if(!k){$('preset').focus();return}fillForm(PRE[k]);generar(Object.assign({},PRE[k]))};
+$('m-add').onclick=function(){
+  var mo=+$('m-monto').value;
+  if(!S.b){$('m-err').textContent='Primero genera tu presupuesto.';return}
+  if(!(mo>0)){$('m-err').textContent='Escribe un monto mayor a cero.';return}
+  $('m-err').textContent='';
+  S.m.push({tipo:$('m-tipo').value,cat:$('m-cat').value,monto:mo,nota:$('m-nota').value.trim()||'Sin nota'});
+  $('m-monto').value='';$('m-nota').value='';save();render();
+};
+$('bigBtn').onclick=function(){var on=document.documentElement.classList.toggle('big');this.setAttribute('aria-pressed',on)};
+$('resetBtn').onclick=function(){if(confirm('¿Borrar tu perfil, presupuesto y movimientos?')){S={p:null,b:null,m:[]};try{localStorage.removeItem('mama')}catch(e){}render();go('inicio')}};
+load();if(S.p)fillForm(S.p);render();
+</script>
+</body>
+</html>
